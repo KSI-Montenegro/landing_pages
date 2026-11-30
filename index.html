@@ -244,6 +244,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   .nav-links a.nav-link:hover{ color:var(--clay); }
 
   .lang-switch{
+    flex-shrink:0;
     display:flex;
     align-items:center;
     border:1px solid var(--line);
@@ -555,6 +556,11 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     transition:transform .3s ease, box-shadow .3s ease;
   }
   .stat-card:hover{ transform:translateY(-5px); box-shadow:0 18px 36px rgba(38,33,96,.12); }
+  /* Russian words run longer: let cards shrink and long words wrap instead of widening the page. */
+  html[lang="ru"] .door, html[lang="ru"] .stat-card{ min-width:0; overflow-wrap:break-word; }
+  html[lang="ru"] .stat-num{ font-size:1.9rem; }
+  html[lang="ru"] .stat-label{ font-size:.8rem; }
+  html[lang="ru"] h1, html[lang="ru"] h2, html[lang="ru"] h3{ overflow-wrap:break-word; hyphens:auto; }
   .stat-num{
     font-family:'Fraunces', serif;
     font-size:2.4rem;
@@ -798,6 +804,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
         <div class="lang-switch" aria-label="Language switch">
           <button type="button" data-set-lang="en" class="active">EN</button>
           <button type="button" data-set-lang="me">ME</button>
+          <button type="button" data-set-lang="ru" lang="ru">RU</button>
         </div>
 
         <a class="btn btn-primary" href="https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro" target="_blank" rel="noopener" data-tour-cta data-cta="nav_schedule_tour">
@@ -1072,7 +1079,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
             <svg viewBox="0 0 512 512" class="sib-icon sib-notification__icon">
               <path d="M256 40c118.621 0 216 96.075 216 216 0 119.291-96.61 216-216 216-119.244 0-216-96.562-216-216 0-119.203 96.602-216 216-216m0-32C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm-11.49 120h22.979c6.823 0 12.274 5.682 11.99 12.5l-7 168c-.268 6.428-5.556 11.5-11.99 11.5h-8.979c-6.433 0-11.722-5.073-11.99-11.5l-7-168c-.283-6.818 5.167-12.5 11.99-12.5zM256 340c-15.464 0-28 12.536-28 28s12.536 28 28 28 28-12.536 28-28-12.536-28-28-28z" />
             </svg>
-            <span class="sib-form-message-panel__inner-text">Your subscription could not be saved. Please try again.</span>
+            <span class="sib-form-message-panel__inner-text" data-i18n="prospectus.error">Your subscription could not be saved. Please try again.</span>
           </div>
         </div>
         <div id="success-message" class="sib-form-message-panel" style="font-family:Helvetica, sans-serif; font-size:16px; text-align:left; color:#085229; background-color:#e7faf0; border-color:#13ce66; border-radius:3px; max-width:540px;">
@@ -1080,7 +1087,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
             <svg viewBox="0 0 512 512" class="sib-icon sib-notification__icon">
               <path d="M256 8C119.033 8 8 119.033 8 256s111.033 248 248 248 248-111.033 248-248S392.967 8 256 8zm0 464c-118.664 0-216-96.055-216-216 0-118.663 96.055-216 216-216 118.664 0 216 96.055 216 216 0 118.663-96.055 216-216 216zm141.63-274.961L217.15 376.071c-4.705 4.667-12.303 4.637-16.97-.068l-85.878-86.572c-4.667-4.705-4.637-12.303.068-16.97l8.52-8.451c4.705-4.667 12.303-4.637 16.97.068l68.976 69.533 163.441-162.13c4.705-4.667 12.303-4.637 16.97.068l8.451 8.52c4.668 4.705 4.637 12.303-.068 16.97z" />
             </svg>
-            <span class="sib-form-message-panel__inner-text">Thank you! You will shortly receive an email with brochures.</span>
+            <span class="sib-form-message-panel__inner-text" data-i18n="prospectus.success">Thank you! You will shortly receive an email with brochures.</span>
           </div>
         </div>
         <div id="sib-container" class="sib-container--large sib-container--vertical" style="text-align:center; direction:ltr">
@@ -1238,7 +1245,9 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   // booking is configured to redirect to its own success page on completion.
   const TOUR_LINKS = {
     en: 'https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro',
-    me: 'https://meet.brevo.com/ksimontenegro/tura-u-ksi-montenegro'
+    me: 'https://meet.brevo.com/ksimontenegro/tura-u-ksi-montenegro',
+    // No Russian meeting page yet: Russian visitors book through the English one.
+    ru: 'https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro'
   };
   function updateTourLinks(lang) {
     const base = TOUR_LINKS[lang] || TOUR_LINKS.en;
@@ -1371,22 +1380,109 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     'prospectus.formTitle': 'Preuzmite prospekt škole KSI Montenegro',
     'prospectus.emailLabel': 'Unesite email adresu za preuzimanje',
     'prospectus.emailHint': 'Unesite svoju email adresu za preuzimanje. Npr. abc@xyz.com',
-    'prospectus.submit': 'PREUZMI'
+    'prospectus.submit': 'PREUZMI',
+    'prospectus.success': 'Hvala! Uskoro ćete dobiti email sa prospektom.',
+    'prospectus.error': 'Vaš zahtjev nije sačuvan. Pokušajte ponovo.'
+  };
+
+  // Russian. Same claims as the English copy; no dashes. To review by a native speaker.
+  const ruOverrides = {
+    "nav.brand": "KSI Montenegro",
+    "nav.home": "Главная",
+    "nav.continuum": "IB",
+    "nav.why": "Почему KSI",
+    "nav.results": "Результаты",
+    "nav.stories": "Отзывы",
+    "nav.contact": "Поступление",
+    "nav.cta": "Экскурсия",
+    "nav.apply": "Подать заявку",
+    "hero.headline": "Воспитайте лидера мирового уровня. Возраст от 3 до 18 лет.",
+    "hero.sub": "KSI Montenegro: единственная школа в стране, где можно пройти весь путь IB Continuum, от детского сада до Diploma Programme. Наша международная аккредитация гарантирует Вашему ребёнку образование мирового уровня в среде, созданной для граждан мира.",
+    "hero.cta1": "Записаться на экскурсию",
+    "hero.cta2": "Скачать проспект школы",
+    "hero.trust1": "Аккредитованная IB World School",
+    "hero.trust2": "100% выпускников поступают в университеты",
+    "hero.trust3": "Porto Montenegro, Тиват",
+    "hero.badge": "Выпуск IB Diploma · Возраст 3-18 лет",
+    "signature.quote": "Мы растим сообщество граждан мира и даём каждому ребёнку возможность стать тем, кем он хочет быть.",
+    "signature.cite": "Принципы KSI Montenegro",
+    "continuum.heading": "Единый образовательный путь для Вашего ребёнка",
+    "continuum.intro": "Каждая ступень обучения в KSI Montenegro естественно продолжает предыдущую. Ребёнку не нужно привыкать к новой системе или новому подходу к обучению по мере взросления. Мы шаг за шагом развиваем знания, уверенность и характер, с первого дня и до выпуска.",
+    "continuum.card1.tag": "Детский сад и начальная школа (3-11 лет)",
+    "continuum.card1.title": "PYP: Primary Years Programme",
+    "continuum.card1.body": "Дети от природы любознательны. Наша цель: направлять это любопытство, а не подавлять его. Через исследовательское обучение и шесть глобально значимых тем Ваш ребёнок с самого начала развивает критическое мышление, творческие способности и искреннюю любовь к учёбе.",
+    "continuum.card2.tag": "Средняя школа (11-16 лет)",
+    "continuum.card2.title": "MYP: Middle Years Programme",
+    "continuum.card2.body": "Это возраст, когда подростки начинают спрашивать, почему что-то важно. MYP даёт им настоящие ответы. Предметы связаны с реальным миром, критическое мышление становится ежедневной привычкой, а ученики начинают понимать свои сильные стороны и решать, кем хотят стать.",
+    "continuum.card3.tag": "Подготовка к университету (16-18 лет)",
+    "continuum.card3.title": "IB Diploma Programme",
+    "continuum.card3.body": "IB Diploma: золотой стандарт международного образования, признанный более чем 5 000 университетов мира. Наши выпускники поступают в университеты Италии, Франции, Испании, Нидерландов и США, и не случайно, а потому что они подготовлены лучше сверстников.",
+    "door1.title": "Запишитесь на посещение кампуса",
+    "door1.body": "Посмотрите классы, познакомьтесь с учителями и почувствуйте атмосферу школы сами. Нет лучшего способа понять, подходит ли KSI Montenegro Вашему ребёнку.",
+    "door1.cta": "Записаться на экскурсию",
+    "apply.title": "Готовы записать ребёнка?",
+    "apply.body": "Заполните онлайн-заявку на поступление, и наша приёмная комиссия свяжется с Вами, чтобы помочь со следующими шагами.",
+    "apply.cta": "Подать заявку",
+    "door2.title": "Свяжитесь с приёмной комиссией",
+    "door2.body": "Есть вопросы о программах IB Continuum, стоимости обучения или процессе поступления? Напишите нам, и мы ответим в течение 24 часов.",
+    "door2.cta": "Написать нам",
+    "why.heading": "Больше, чем академические успехи",
+    "why.card1.title": "Граждане мира с первого дня",
+    "why.card1.body": "Ваш ребёнок растёт и учится вместе со сверстниками из более чем 30 стран. Такому опыту не научит ни один учебник. Он складывается каждый день: на уроках, на переменах, в совместных проектах. Дружба и взгляды, сформированные здесь, остаются на всю жизнь.",
+    "why.card2.title": "Всестороннее развитие",
+    "why.card2.body": "Образование в KSI Montenegro не заканчивается со звонком. Спорт, искусство и внеклассные занятия для нас не дополнительная опция, а основа программы. Ребёнок, который развивается только академически, не полностью готов к жизни, и мы развиваем и то, и другое.",
+    "why.card3.title": "Кампус мирового уровня",
+    "why.card3.body": "Современные лаборатории, творческие студии и спортивные площадки созданы для современного, интерактивного обучения. Ваш ребёнок проводит здесь восемь часов в день. Среда важна так же, как и то, чему в ней учат.",
+    "why.card4.title": "Единственная школа в Черногории с аккредитацией CIS",
+    "why.card4.body": "Аккредитация Совета международных школ (CIS) не маркетинговое заявление. Это независимое подтверждение международных экспертов, что KSI Montenegro соответствует высшим мировым стандартам в обучении, управлении школой и благополучии учеников. Ни одна другая школа в Черногории не имеет такого признания.",
+    "teaser.eyebrow": "Жизнь в KSI Montenegro",
+    "teaser.title": "Один кампус. Тридцать стран. Одно сообщество.",
+    "teaser.handw": "Не просто школа. Второй дом.",
+    "teaser.body": "Наш кампус в Porto Montenegro в Тивате объединяет детей и учителей со всех уголков мира. Спросите любого родителя, что удивило их больше всего, и большинство ответит одно и то же: как быстро их ребёнок почувствовал себя своим.",
+    "results.heading": "Цифры говорят сами за себя",
+    "results.stat1": "Поступление в университеты: каждый выпускник, подавший заявку, получил предложение",
+    "results.stat2": "Национальностей в нашем школьном сообществе",
+    "results.stat3": "Единая программа IB Continuum под одной крышей",
+    "results.stat4num": "№1",
+    "results.stat4": "Единственная школа с аккредитацией CIS и программой IB Continuum в Черногории",
+    "stories.heading": "Семьи, которые нам доверились. Дети, которые растут и раскрываются.",
+    "stories.quote1": "«Переезд в другую страну всегда стресс, особенно для детей. Но с первого дня в KSI Montenegro мы почувствовали, что наш сын не просто ещё один ученик. Он стал ценным членом настоящего сообщества. Прошло два года, и мы не могли бы сделать лучшего выбора для его развития».",
+    "stories.cite1": "Родитель ученика MYP",
+    "stories.quote2": "«Мы переехали сюда из-за границы и хотели образование, которое сохранит для нашей дочери возможности в любой стране мира. После трёх лет в KSI Montenegro она говорит на трёх языках, мыслит самостоятельно и поступила в университет в Великобритании. Школа дала именно то, что обещала».",
+    "stories.cite2": "Родитель ученика IB Diploma",
+    "cta.heading": "Глобальное будущее Вашего ребёнка начинается с одного решения.",
+    "cta.sub": "Открыт приём на 2026/2027 учебный год. Количество мест в отдельных классах строго ограничено.",
+    "cta.btn1": "Связаться с нами",
+    "cta.btn2": "Записаться на экскурсию",
+    "cta.apply": "Подать заявку",
+    "cta.note": "Мы отвечаем в течение 24 часов. Никаких обязательств, просто разговор.",
+    "cta.limited.title": "Количество мест ограничено",
+    "cta.limited.body": "Наше сообщество растёт, и свободные места каждый год быстро заполняются. Если Вы планируете записать ребёнка на следующий учебный год, сейчас самое время договориться о консультации и посещении кампуса.",
+    "footer.rights": "Все права защищены.",
+    "floatingCta.label": "Записаться на экскурсию",
+    "prospectus.formTitle": "Скачайте проспект школы KSI Montenegro",
+    "prospectus.emailLabel": "Введите email, чтобы скачать",
+    "prospectus.emailHint": "Укажите email, на который мы отправим проспект (на английском языке). Например, abc@xyz.com",
+    "prospectus.submit": "СКАЧАТЬ",
+    "prospectus.success": "Спасибо! Вскоре Вы получите письмо с проспектом.",
+    "prospectus.error": "Не удалось сохранить запрос. Пожалуйста, попробуйте ещё раз."
   };
 
   const translations = {
     en: {},
-    me: {}
+    me: {},
+    ru: {}
   };
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     translations.en[key] = el.innerHTML;
     translations.me[key] = meOverrides[key] !== undefined ? meOverrides[key] : el.innerHTML;
+    translations.ru[key] = ruOverrides[key] !== undefined ? ruOverrides[key] : el.innerHTML;
   });
 
   function setLanguage(lang) {
     document.documentElement.setAttribute('data-lang', lang);
-    document.documentElement.setAttribute('lang', lang === 'me' ? 'sr-ME' : 'en');
+    document.documentElement.setAttribute('lang', { me: 'sr-ME', ru: 'ru' }[lang] || 'en');
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (translations[lang] && translations[lang][key] !== undefined) {
@@ -1405,14 +1501,14 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-set-lang')));
   });
 
-  // Shareable/ad links: https://tour.ksi-montenegro.com/#me or #en set the
+  // Shareable/ad links: https://tour.ksi-montenegro.com/#me, #en or #ru set the
   // language directly on load, taking priority over any saved preference.
   const hashLang = window.location.hash.replace('#', '');
   const savedLang = localStorage.getItem('ksi-lang');
-  if (hashLang === 'me' || hashLang === 'en') {
+  if (hashLang === 'me' || hashLang === 'en' || hashLang === 'ru') {
     setLanguage(hashLang);
-  } else if (savedLang === 'me') {
-    setLanguage('me');
+  } else if (savedLang === 'me' || savedLang === 'ru') {
+    setLanguage(savedLang);
   } else {
     updateTourLinks('en'); // default EN: wire tour links without forcing a hash
   }
