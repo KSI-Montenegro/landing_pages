@@ -1550,6 +1550,14 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   }
   if (document.readyState !== "loading") populate();
   else document.addEventListener("DOMContentLoaded", populate);
+
+  // Page language for the Brevo contact (LANGUAGE: EN / ME / RU), read at submit time so a
+  // language switch after page load is respected. The follow-up emails use it.
+  document.addEventListener("submit", function (e) {
+    if (!e.target || e.target.id !== "sib-form") return;
+    var lang = (document.documentElement.getAttribute("data-lang") || "en").toUpperCase();
+    setField(e.target, "LANGUAGE", lang === "ME" || lang === "RU" ? lang : "EN");
+  }, true);
 })();
 </script>
 
