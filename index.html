@@ -784,6 +784,10 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     max-width:100% !important;
   }
   .modal-panel .sib-hide-loader-icon{ display:none; }
+  .modal-panel .prosp-row{ display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .modal-panel .prosp-field{ padding:8px 0; text-align:left; }
+  .modal-panel .prosp-field .entry__specification{ display:block; margin-top:.4rem; }
+  @media (max-width:420px){ .modal-panel .prosp-row{ grid-template-columns:1fr; gap:0; } }
 </style>
 </head>
 <body>
@@ -1097,17 +1101,32 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
                 <p data-i18n="prospectus.formTitle">Download the KSI Montenegro Prospectus</p>
               </div>
             </div>
+            <div class="prosp-row">
+              <div class="prosp-field">
+                <label class="entry__label" for="PROSP_FIRST" data-i18n="prospectus.firstName">First name</label>
+                <input class="input" type="text" id="PROSP_FIRST" name="FIRSTNAME" autocomplete="given-name" maxlength="100" required />
+              </div>
+              <div class="prosp-field">
+                <label class="entry__label" for="PROSP_LAST" data-i18n="prospectus.lastName">Last name</label>
+                <input class="input" type="text" id="PROSP_LAST" name="LASTNAME" autocomplete="family-name" maxlength="100" required />
+              </div>
+            </div>
+            <div class="prosp-field">
+              <label class="entry__label" for="PROSP_PHONE" data-i18n="prospectus.phone">Phone (WhatsApp)</label>
+              <input class="input" type="tel" id="PROSP_PHONE" name="WHATSAPP" autocomplete="tel" inputmode="tel" placeholder="+382 67 123 456" maxlength="30" required />
+              <label class="entry__specification" data-i18n="prospectus.phoneHint">With the country code, e.g. +382 67 123 456</label>
+            </div>
             <div style="padding: 8px 0;">
               <div class="sib-input sib-form-block">
                 <div class="form__entry entry_block">
                   <div class="form__label-row">
-                    <label class="entry__label" for="EMAIL" data-required="*" data-i18n="prospectus.emailLabel">Enter your email address to download</label>
+                    <label class="entry__label" for="EMAIL" data-required="*" data-i18n="prospectus.emailLabel">Your email address</label>
                     <div class="entry__field">
-                      <input class="input" type="text" id="EMAIL" name="EMAIL" autocomplete="off" value="" placeholder="EMAIL" data-required="true" required />
+                      <input class="input" type="text" id="EMAIL" name="EMAIL" autocomplete="off" value="" placeholder="name@example.com" data-required="true" required />
                     </div>
                   </div>
                   <label class="entry__error entry__error--primary" style="font-family:Helvetica, sans-serif; font-size:16px; text-align:left; color:#661d1d; background-color:#ffeded; border-color:#ff4949; border-radius:3px;"></label>
-                  <label class="entry__specification" data-i18n="prospectus.emailHint">Provide your email address to subscribe. For e.g abc@xyz.com</label>
+                  <label class="entry__specification" data-i18n="prospectus.emailHint">We will email you the prospectus straight away.</label>
                 </div>
               </div>
             </div>
@@ -1378,8 +1397,12 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     'footer.rights': 'Sva prava zadržana.',
 
     'prospectus.formTitle': 'Preuzmite prospekt škole KSI Montenegro',
-    'prospectus.emailLabel': 'Unesite email adresu za preuzimanje',
-    'prospectus.emailHint': 'Unesite svoju email adresu za preuzimanje. Npr. abc@xyz.com',
+    'prospectus.emailLabel': 'Vaša email adresa',
+    'prospectus.emailHint': 'Prospekt Vam šaljemo odmah na email.',
+    'prospectus.firstName': 'Ime',
+    'prospectus.lastName': 'Prezime',
+    'prospectus.phone': 'Telefon (WhatsApp)',
+    'prospectus.phoneHint': 'Sa pozivnim brojem, npr. +382 67 123 456',
     'prospectus.submit': 'PREUZMI',
     'prospectus.success': 'Hvala! Uskoro ćete dobiti email sa prospektom.',
     'prospectus.error': 'Vaš zahtjev nije sačuvan. Pokušajte ponovo.'
@@ -1461,8 +1484,12 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     "footer.rights": "Все права защищены.",
     "floatingCta.label": "Записаться на экскурсию",
     "prospectus.formTitle": "Скачайте проспект школы KSI Montenegro",
-    "prospectus.emailLabel": "Введите email, чтобы скачать",
-    "prospectus.emailHint": "Укажите email, на который мы отправим проспект (на английском языке). Например, abc@xyz.com",
+    "prospectus.emailLabel": "Ваш email",
+    "prospectus.emailHint": "Мы сразу отправим проспект на Ваш email (на английском языке).",
+    "prospectus.firstName": "Имя",
+    "prospectus.lastName": "Фамилия",
+    "prospectus.phone": "Телефон (WhatsApp)",
+    "prospectus.phoneHint": "С кодом страны, например +382 67 123 456",
     "prospectus.submit": "СКАЧАТЬ",
     "prospectus.success": "Спасибо! Вскоре Вы получите письмо с проспектом.",
     "prospectus.error": "Не удалось сохранить запрос. Пожалуйста, попробуйте ещё раз."
@@ -1558,6 +1585,54 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     var lang = (document.documentElement.getAttribute("data-lang") || "en").toUpperCase();
     setField(e.target, "LANGUAGE", lang === "ME" || lang === "RU" ? lang : "EN");
   }, true);
+
+  // Name and phone are required. The Brevo form stores only the email, so they are also
+  // posted to upis.ksi-montenegro.com/api/prospectus, which saves them on the same Brevo
+  // contact. Capture phase: runs before Brevo's own submit handler and can stop it.
+  var PHONE_MSG = {
+    EN: "Please enter your phone number with the country code, e.g. +382 67 123 456.",
+    ME: "Unesite broj telefona sa pozivnim brojem, npr. +382 67 123 456.",
+    RU: "Пожалуйста, укажите номер телефона с кодом страны, например +382 67 123 456."
+  };
+  // Phone to international format (+382...), or "" if it is not a usable number.
+  function toE164(raw) {
+    var p = String(raw || "").replace(/[^\d+]/g, "");
+    if (p.indexOf("00") === 0) p = "+" + p.slice(2);
+    if (/^0\d{7,10}$/.test(p)) p = "+382" + p.slice(1);
+    return /^\+\d{8,15}$/.test(p) ? p : "";
+  }
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f || f.id !== "sib-form") return;
+    var val = function (n) { var el = f.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ""; };
+    var lang = (document.documentElement.getAttribute("data-lang") || "en").toUpperCase();
+    if (lang !== "ME" && lang !== "RU") lang = "EN";
+    var phoneEl = f.querySelector("#PROSP_PHONE");
+    var phone = toE164(val("WHATSAPP"));
+    if (phoneEl) phoneEl.setCustomValidity(phone ? "" : PHONE_MSG[lang]);
+    if (!f.checkValidity()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      f.reportValidity();
+      return;
+    }
+    if (phoneEl) phoneEl.value = phone;
+    var body = {
+      email: val("EMAIL"), first_name: val("FIRSTNAME"), last_name: val("LASTNAME"), phone: phone,
+      LANGUAGE: lang, email_address_check: val("email_address_check"),
+      utm_source: store.utm_source, utm_medium: store.utm_medium, utm_campaign: store.utm_campaign,
+      utm_content: store.utm_content, utm_term: store.utm_term, gclid: store.gclid, fbclid: store.fbclid,
+      landing_page: "https://tour.ksi-montenegro.com" + (store.landing_page || "/")
+    };
+    try {
+      fetch("https://upis.ksi-montenegro.com/api/prospectus", {
+        method: "POST", mode: "cors", keepalive: true,
+        headers: { "content-type": "text/plain" }, body: JSON.stringify(body)
+      }).catch(function () {});
+    } catch (err) {}
+  }, true);
+  var phoneInput = document.getElementById("PROSP_PHONE");
+  if (phoneInput) phoneInput.addEventListener("input", function () { phoneInput.setCustomValidity(""); });
 })();
 </script>
 
