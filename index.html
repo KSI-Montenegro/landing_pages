@@ -203,6 +203,32 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     }
   }
 
+  /* WhatsApp button, bottom-right on every screen. On phones it sits beside the
+     floating "Schedule a Tour" bar, which leaves room for it on the right. */
+  .wa-fab{
+    position:fixed; right:20px; bottom:20px; z-index:75;
+    width:60px; height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#25D366; color:#fff;
+    box-shadow:0 8px 22px rgba(18,140,74,.38), 0 2px 6px rgba(0,0,0,.12);
+    transition:transform .25s ease, box-shadow .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wa-fab svg{ width:32px; height:32px; }
+  .wa-fab:hover{ transform:translateY(-3px) scale(1.04); box-shadow:0 12px 28px rgba(18,140,74,.45), 0 2px 6px rgba(0,0,0,.12); }
+  .wa-fab:focus-visible{ outline:3px solid #fff; outline-offset:3px; box-shadow:0 0 0 6px #128C4A; }
+  .wa-fab::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:2px solid #25D366; opacity:0; animation:wa-ping 2.8s ease-out 1.5s 3;
+  }
+  @keyframes wa-ping{ 0%{ transform:scale(1); opacity:.7; } 100%{ transform:scale(1.55); opacity:0; } }
+  @media (prefers-reduced-motion:reduce){ .wa-fab::after{ animation:none; } .wa-fab{ transition:none; } }
+  @media (max-width:860px){
+    .wa-fab{ right:16px; bottom:16px; width:56px; height:56px; }
+    .wa-fab svg{ width:30px; height:30px; }
+    .mobile-floating-cta{ left:16px; right:84px; bottom:18px; }
+  }
+
   .arrow{ display:inline-block; transition:transform .25s ease; }
   .btn:hover .arrow{ transform:translateX(4px); }
 
@@ -1065,6 +1091,9 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   </div>
 </footer>
 
+<!-- Floating WhatsApp button (text and label follow the page language) -->
+<a href="https://wa.me/38267213274?text=Hello%2C%20I%20am%20interested%20in%20KSI%20Montenegro." target="_blank" rel="noopener" class="wa-fab" id="waFab" data-cta="floating_whatsapp" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.9-1.28A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-2.9.76.77-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.77.96-.14.17-.28.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.33.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.18 3.69c1.55.67 2.16.73 2.94.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.17-.47-.29Z"/></svg></a>
+
 <!-- Mobile-only floating "Schedule a Tour" CTA, fades in once the hero is scrolled past -->
 <a href="https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro" target="_blank" rel="noopener" class="btn btn-primary mobile-floating-cta" id="mobileFloatingCta" data-tour-cta data-cta="mobile_floating_schedule_tour">
   <span data-i18n="floatingCta.label">Schedule a Tour</span><span class="arrow">→</span>
@@ -1507,6 +1536,23 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     translations.ru[key] = ruOverrides[key] !== undefined ? ruOverrides[key] : el.innerHTML;
   });
 
+  // Floating WhatsApp button: prefilled message and label in the page language.
+  const WA_TEXT = {
+    en: { msg: 'Hello, I am interested in KSI Montenegro.', label: 'Chat with us on WhatsApp' },
+    me: { msg: 'Dobar dan, zanima me KSI Montenegro.', label: 'Pišite nam na WhatsApp' },
+    ru: { msg: 'Здравствуйте, меня интересует KSI Montenegro.', label: 'Напишите нам в WhatsApp' }
+  };
+  function updateWhatsApp(lang) {
+    const el = document.getElementById('waFab');
+    const t = WA_TEXT[lang] || WA_TEXT.en;
+    if (!el) return;
+    const url = new URL('https://wa.me/38267213274');
+    url.searchParams.set('text', t.msg);
+    el.href = url.toString();
+    el.setAttribute('aria-label', t.label);
+    el.setAttribute('title', t.label);
+  }
+
   function setLanguage(lang) {
     document.documentElement.setAttribute('data-lang', lang);
     document.documentElement.setAttribute('lang', { me: 'sr-ME', ru: 'ru' }[lang] || 'en');
@@ -1520,6 +1566,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       btn.classList.toggle('active', btn.getAttribute('data-set-lang') === lang);
     });
     updateTourLinks(lang);
+    updateWhatsApp(lang);
     localStorage.setItem('ksi-lang', lang);
     history.replaceState(null, '', '#' + lang);
   }
@@ -1538,6 +1585,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     setLanguage(savedLang);
   } else {
     updateTourLinks('en'); // default EN: wire tour links without forcing a hash
+    updateWhatsApp('en');
   }
 </script>
 
