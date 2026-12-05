@@ -1133,16 +1133,16 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
             <div class="prosp-row">
               <div class="prosp-field">
                 <label class="entry__label" for="PROSP_FIRST" data-i18n="prospectus.firstName">First name</label>
-                <input class="input" type="text" id="PROSP_FIRST" name="FIRSTNAME" autocomplete="given-name" maxlength="100" required />
+                <input class="input" type="text" id="PROSP_FIRST" autocomplete="given-name" maxlength="100" required />
               </div>
               <div class="prosp-field">
                 <label class="entry__label" for="PROSP_LAST" data-i18n="prospectus.lastName">Last name</label>
-                <input class="input" type="text" id="PROSP_LAST" name="LASTNAME" autocomplete="family-name" maxlength="100" required />
+                <input class="input" type="text" id="PROSP_LAST" autocomplete="family-name" maxlength="100" required />
               </div>
             </div>
             <div class="prosp-field">
               <label class="entry__label" for="PROSP_PHONE" data-i18n="prospectus.phone">Phone (WhatsApp)</label>
-              <input class="input" type="tel" id="PROSP_PHONE" name="WHATSAPP" autocomplete="tel" inputmode="tel" placeholder="+382 67 123 456" maxlength="30" required />
+              <input class="input" type="tel" id="PROSP_PHONE" autocomplete="tel" inputmode="tel" placeholder="+382 67 123 456" maxlength="30" required />
               <label class="entry__specification" data-i18n="prospectus.phoneHint">With the country code, e.g. +382 67 123 456</label>
             </div>
             <div style="padding: 8px 0;">
@@ -1653,10 +1653,12 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     var f = e.target;
     if (!f || f.id !== "sib-form") return;
     var val = function (n) { var el = f.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ""; };
+    // Name and phone have no name attribute: Brevo's form rejects fields it does not know.
+    var byId = function (id) { var el = f.querySelector("#" + id); return el ? el.value.trim() : ""; };
     var lang = (document.documentElement.getAttribute("data-lang") || "en").toUpperCase();
     if (lang !== "ME" && lang !== "RU") lang = "EN";
     var phoneEl = f.querySelector("#PROSP_PHONE");
-    var phone = toE164(val("WHATSAPP"));
+    var phone = toE164(byId("PROSP_PHONE"));
     if (phoneEl) phoneEl.setCustomValidity(phone ? "" : PHONE_MSG[lang]);
     if (!f.checkValidity()) {
       e.preventDefault();
@@ -1666,7 +1668,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     }
     if (phoneEl) phoneEl.value = phone;
     var body = {
-      email: val("EMAIL"), first_name: val("FIRSTNAME"), last_name: val("LASTNAME"), phone: phone,
+      email: val("EMAIL"), first_name: byId("PROSP_FIRST"), last_name: byId("PROSP_LAST"), phone: phone,
       LANGUAGE: lang, email_address_check: val("email_address_check"),
       utm_source: store.utm_source, utm_medium: store.utm_medium, utm_campaign: store.utm_campaign,
       utm_content: store.utm_content, utm_term: store.utm_term, gclid: store.gclid, fbclid: store.fbclid,
