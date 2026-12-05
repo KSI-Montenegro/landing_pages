@@ -380,9 +380,6 @@ fbq('track', 'PageView');
     ru: 'https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro'
   };
   var UTM = { utm_source: 'ksi_landing_page', utm_medium: 'thank_you_page', utm_campaign: 'prospectus' };
-  // Programme guides in /brochures/ (KSIM_<PROG>_Programme_Guide_<LANG>.pdf), by language uploaded.
-  var BROCHURES = { PYP: [], MYP: ['EN', 'ME'], DP: ['EN', 'ME', 'RU'] };
-  var FALLBACK = { PYP: 'https://drive.google.com/uc?export=download&id=1y88OvTTffICUgKcyAHvyWnkWiBWlCsgC' };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var firstName = '';
@@ -417,12 +414,7 @@ fbq('track', 'PageView');
     });
     // Programme guides in the page language (Early Years uses the PYP guide).
     document.querySelectorAll('[data-brochure]').forEach(function (el) {
-      var prog = el.getAttribute('data-brochure').toUpperCase();
-      var L = lang.toUpperCase();
-      // Guides not uploaded yet fall back: another language of the same guide, or the old PYP file.
-      var have = BROCHURES[prog] || [];
-      if (have.indexOf(L) < 0) L = have.indexOf('EN') >= 0 ? 'EN' : have[0];
-      el.href = L ? '/brochures/KSIM_' + prog + '_Programme_Guide_' + L + '.pdf' : FALLBACK[prog];
+      el.href = '/brochures/KSIM_' + el.getAttribute('data-brochure').toUpperCase() + '_Programme_Guide_' + lang.toUpperCase() + '.pdf';
     });
     document.querySelectorAll('[data-apply]').forEach(function (el) {
       var url = new URL('https://ksimontenegro.openapply.com/apply');
