@@ -1695,6 +1695,67 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       }).catch(function () {});
     } catch (err) {}
   }, true);
+  // Brevo's form refuses a phone (SMS) that already belongs to another contact, for
+  // example an earlier enquiry under a different email. Brevo's script sends the form
+  // with one XMLHttpRequest; this wrapper sends it, and if Brevo refuses only because
+  // of the phone, sends it again without the phone. Brevo's script then gets the final
+  // answer and shows success or redirects as usual. Other requests are left untouched.
+  (function () {
+    var DUP_MSG = {
+      EN: 'This phone number is already registered with us. Please use the email you used before, or write to us on WhatsApp.',
+      ME: 'Ovaj broj telefona je već registrovan kod nas. Koristite email koji ste ranije unijeli ili nam pišite na WhatsApp.',
+      RU: 'Этот номер телефона уже зарегистрирован у нас. Пожалуйста, укажите email, который Вы использовали ранее, или напишите нам в WhatsApp.'
+    };
+    var XHR = window.XMLHttpRequest;
+    if (!XHR || !window.FormData) return;
+    var origOpen = XHR.prototype.open;
+    var origSend = XHR.prototype.send;
+    XHR.prototype.open = function (method, url) {
+      this._ksiMethod = method;
+      this._ksiUrl = String(url || '');
+      return origOpen.apply(this, arguments);
+    };
+    XHR.prototype.send = function (body) {
+      var outer = this;
+      var isBrevo = /sibforms\.com\/serve\//.test(outer._ksiUrl || '') && body instanceof FormData;
+      if (outer._ksiInner || !isBrevo || !body.get('SMS')) return origSend.apply(outer, arguments);
+      var errorText = document.querySelector('#error-message .sib-form-message-panel__inner-text');
+      if (errorText && errorText._ksiOriginal != null) { errorText.innerHTML = errorText._ksiOriginal; errorText._ksiOriginal = null; }
+      function attempt(fd, done) {
+        var r = new XHR();
+        r._ksiInner = true;
+        origOpen.call(r, outer._ksiMethod || 'POST', outer._ksiUrl);
+        r.withCredentials = outer.withCredentials;
+        r.onload = function () { done(r.status, r.responseText); };
+        r.onerror = function () { done(0, ''); };
+        origSend.call(r, fd);
+      }
+      function smsRefused(text) {
+        try { var j = JSON.parse(text); return !!(j && j.success === false && j.errors && j.errors.SMS); } catch (e) { return false; }
+      }
+      function finish(status, text) {
+        if (smsRefused(text) && errorText) {
+          var lang = (document.documentElement.getAttribute('data-lang') || document.body.getAttribute('data-lang') || 'en').toUpperCase();
+          errorText._ksiOriginal = errorText.innerHTML;
+          errorText.textContent = DUP_MSG[lang] || DUP_MSG.EN;
+        }
+        try {
+          Object.defineProperty(outer, 'status', { value: status, configurable: true });
+          Object.defineProperty(outer, 'readyState', { value: 4, configurable: true });
+          Object.defineProperty(outer, 'response', { value: text, configurable: true });
+          Object.defineProperty(outer, 'responseText', { value: text, configurable: true });
+        } catch (e) {}
+        outer.dispatchEvent(new Event(status ? 'load' : 'error'));
+      }
+      attempt(body, function (status, text) {
+        if (!smsRefused(text)) return finish(status, text);
+        var retry = new FormData();
+        body.forEach(function (v, k) { if (k !== 'SMS') retry.append(k, v); });
+        attempt(retry, finish);
+      });
+    };
+  })();
+
   var phoneInput = document.getElementById("PROSP_PHONE");
   if (phoneInput) phoneInput.addEventListener("input", function () { phoneInput.setCustomValidity(""); });
 })();
