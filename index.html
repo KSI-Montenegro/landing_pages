@@ -1733,7 +1733,26 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       function smsRefused(text) {
         try { var j = JSON.parse(text); return !!(j && j.success === false && j.errors && j.errors.SMS); } catch (e) { return false; }
       }
+      // Brevo redirects to the thank-you page after a successful sign-up. Add the page
+      // language (#me/#en/#ru), the programme of an upis page (?programme=pyp|myp|dp) and
+      // ps=1 so the thank-you page, on another domain, counts the conversion once.
+      function withContext(text) {
+        try {
+          var j = JSON.parse(text);
+          if (!j || !j.success || !j.redirect) return text;
+          var u = new URL(j.redirect, window.location.href);
+          var lang = (document.documentElement.getAttribute('data-lang') || document.body.getAttribute('data-lang') || '').toLowerCase();
+          var prog = (document.body.getAttribute('data-programme') || '').toLowerCase();
+          if (prog === 'ey') prog = 'pyp';
+          if (/^(pyp|myp|dp)$/.test(prog)) u.searchParams.set('programme', prog);
+          u.searchParams.set('ps', '1');
+          if (/^(en|me|ru)$/.test(lang)) u.hash = lang;
+          j.redirect = u.toString();
+          return JSON.stringify(j);
+        } catch (e) { return text; }
+      }
       function finish(status, text) {
+        text = withContext(text);
         if (smsRefused(text) && errorText) {
           var lang = (document.documentElement.getAttribute('data-lang') || document.body.getAttribute('data-lang') || 'en').toUpperCase();
           errorText._ksiOriginal = errorText.innerHTML;

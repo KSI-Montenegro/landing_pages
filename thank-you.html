@@ -116,19 +116,35 @@ fbq('track', 'PageView');
   .btn-outline:hover{transform:translateY(-3px); border-color:#fff}
   .btn svg{width:18px; height:18px}
 
-  .downloads{margin-top:48px; text-align:center}
-  .downloads h3{font-size:1.3rem; font-weight:600}
-  .downloads p{color:var(--ink-soft); margin:8px 0 20px; font-size:1rem}
-  .dl-row{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; max-width:760px; margin:0 auto}
-  .dl{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:16px 18px;
-    text-decoration:none; color:var(--ink); font-weight:600; font-size:.98rem; text-align:left;
-    transition:transform .2s ease, border-color .2s ease;
+  .programmes{margin:0 auto 48px; max-width:1040px}
+  .programmes-head{text-align:center; max-width:640px; margin:0 auto 24px}
+  .programmes-head h2{font-size:clamp(1.5rem, 3.4vw, 2rem); font-weight:600}
+  .programmes-head p{color:var(--ink-soft); margin:10px 0 0; font-size:1rem}
+  .prog-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+  .prog{
+    background:#fff; border:1.5px solid var(--line); border-radius:22px; padding:24px 22px;
+    display:flex; flex-direction:column; gap:10px; cursor:pointer; text-align:left;
+    transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;
   }
-  .dl:hover{transform:translateY(-2px); border-color:var(--sage)}
-  .dl small{display:block; font-weight:500; color:var(--ink-soft); font-size:.82rem}
-  .dl svg{flex:none; width:20px; height:20px; color:var(--sage)}
+  .prog:hover{border-color:var(--sage)}
+  .prog.selected{border-color:var(--clay); box-shadow:0 14px 34px rgba(173,31,111,.16); transform:translateY(-2px)}
+  .prog .code{font-weight:700; font-size:.78rem; letter-spacing:.14em; color:var(--clay)}
+  .prog h3{font-size:1.2rem; font-weight:600}
+  .prog .ages{display:inline-block; align-self:flex-start; background:var(--bone-deep); border-radius:40px;
+    padding:4px 12px; font-weight:600; font-size:.86rem; color:var(--ink)}
+  .prog .years{font-size:.88rem; color:var(--ink-soft); margin:0}
+  .prog .desc{font-size:.96rem; color:var(--ink-soft); margin:0; flex:1}
+  .prog .dl-btn{
+    margin-top:6px; display:flex; align-items:center; justify-content:center; gap:.5rem;
+    border-radius:40px; padding:.8rem 1.2rem; font-weight:600; font-size:.95rem; text-decoration:none;
+    background:var(--bone); color:var(--ink); border:1.5px solid var(--line);
+    transition:background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .prog .dl-btn svg{width:18px; height:18px; flex:none}
+  .prog .dl-btn small{font-weight:500; opacity:.7}
+  .prog.selected .dl-btn, .prog .dl-btn:hover{background:var(--clay); border-color:var(--clay); color:#fff}
+  .btn-light{background:#fff; color:var(--ink)}
+  .btn-light:hover{transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.25)}
 
   footer{border-top:1px solid var(--line); padding:24px 0; font-size:.88rem; color:var(--ink-soft)}
   footer .bar{flex-wrap:wrap}
@@ -137,7 +153,7 @@ fbq('track', 'PageView');
 
   @media (max-width:820px){
     .card{grid-template-columns:1fr; padding:32px 24px; gap:24px; border-radius:22px}
-    .dl-row{grid-template-columns:1fr}
+    .prog-grid{grid-template-columns:1fr}
     .actions .btn{width:100%}
   }
   @media (max-width:420px){
@@ -146,7 +162,7 @@ fbq('track', 'PageView');
   }
   @media (prefers-reduced-motion:reduce){
     .tick,.tick path{animation:none; stroke-dashoffset:0}
-    .btn,.dl{transition:none}
+    .btn,.prog,.prog .dl-btn{transition:none}
   }
 </style>
 </head>
@@ -171,6 +187,39 @@ fbq('track', 'PageView');
       <p data-t="lead">We have emailed you the prospectus for all three IB programmes. It should arrive within a few minutes. If you cannot see it, check your Promotions or Spam folder.</p>
     </section>
 
+    <section class="programmes" aria-labelledby="progTitle">
+      <div class="programmes-head">
+        <h2 id="progTitle" data-t="progTitle">Which programme is your child joining?</h2>
+        <p data-t="progText">Choose by your child's age and open the programme guide in English.</p>
+      </div>
+      <div class="prog-grid">
+        <article class="prog" data-prog="pyp">
+          <span class="code">PYP</span>
+          <h3 data-t="pypName"></h3>
+          <span class="ages" data-t="pypAges"></span>
+          <p class="years" data-t="pypYears"></p>
+          <p class="desc" data-t="pypDesc"></p>
+          <a class="dl-btn" data-brochure="pyp" data-cta="thankyou_brochure_pyp" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="pypBtn"></span> <small>PDF</small></a>
+        </article>
+        <article class="prog" data-prog="myp">
+          <span class="code">MYP</span>
+          <h3 data-t="mypName"></h3>
+          <span class="ages" data-t="mypAges"></span>
+          <p class="years" data-t="mypYears"></p>
+          <p class="desc" data-t="mypDesc"></p>
+          <a class="dl-btn" data-brochure="myp" data-cta="thankyou_brochure_myp" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="mypBtn"></span> <small>PDF</small></a>
+        </article>
+        <article class="prog" data-prog="dp">
+          <span class="code">DP</span>
+          <h3 data-t="dpName"></h3>
+          <span class="ages" data-t="dpAges"></span>
+          <p class="years" data-t="dpYears"></p>
+          <p class="desc" data-t="dpDesc"></p>
+          <a class="dl-btn" data-brochure="dp" data-cta="thankyou_brochure_dp" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="dpBtn"></span> <small>PDF</small></a>
+        </article>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="tourTitle">
       <div style="position:relative; z-index:1">
         <p class="eyebrow" data-t="tourEyebrow">The next step</p>
@@ -180,6 +229,9 @@ fbq('track', 'PageView');
           <a class="btn btn-primary" href="https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro" target="_blank" rel="noopener" data-tour data-cta="thankyou_book_tour">
             <span data-t="tourBtn">Book a private tour</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-light" href="https://ksimontenegro.openapply.com/apply" target="_blank" rel="noopener" data-apply data-cta="thankyou_apply">
+            <span data-t="applyBtn">Apply now</span>
           </a>
           <a class="btn btn-outline" href="https://wa.me/38267213274" target="_blank" rel="noopener" data-wa data-cta="thankyou_whatsapp">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
@@ -194,24 +246,6 @@ fbq('track', 'PageView');
       </ul>
     </section>
 
-    <section class="downloads">
-      <h3 data-t="dlTitle">Want it right now?</h3>
-      <p data-t="dlText">Download the prospectus straight from here.</p>
-      <div class="dl-row">
-        <a class="dl" href="https://drive.google.com/uc?export=download&id=1y88OvTTffICUgKcyAHvyWnkWiBWlCsgC" data-cta="thankyou_download_pyp">
-          <span>Primary Years<small>PYP</small></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-        </a>
-        <a class="dl" href="https://drive.google.com/uc?export=download&id=1W9cwMysWZBQFLXcGTCCvav5Zy4ZSxbiY" data-cta="thankyou_download_myp">
-          <span>Middle Years<small>MYP</small></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-        </a>
-        <a class="dl" href="https://drive.google.com/uc?export=download&id=148O29Ekit-xypEh1oakG7-z63yr3Bffc" data-cta="thankyou_download_dp">
-          <span>Diploma Programme<small>DP</small></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-        </a>
-      </div>
-    </section>
   </div>
 </main>
 
@@ -230,7 +264,25 @@ fbq('track', 'PageView');
       eyebrow: 'Prospectus requested',
       title: 'Thank you{name}!',
       titleEm: 'It is on its way.',
-      lead: 'We have emailed you the prospectus for all three IB programmes. It should arrive within a few minutes. If you cannot see it, check your Promotions or Spam folder.',
+      lead: "We have emailed you the prospectus. It should arrive within a few minutes; if you cannot see it, check your Promotions or Spam folder. You can also open the programme guide for your child right here.",
+      progTitle: "Which programme is your child joining?",
+      progText: "Choose by your child's age to open the programme guide in English.",
+      pypName: "Early Years & Primary Years Programme",
+      pypAges: "Ages 3 to 10",
+      pypYears: "Nursery, Reception and Year 1 to Year 6",
+      pypDesc: "Learning through inquiry, with strong foundations in reading, writing and maths.",
+      pypBtn: "PYP guide",
+      mypName: "Middle Years Programme",
+      mypAges: "Ages 11 to 15",
+      mypYears: "Year 7 to Year 11",
+      mypDesc: "Subjects connected to the real world, as students grow into independent learners.",
+      mypBtn: "MYP guide",
+      dpName: "Diploma Programme",
+      dpAges: "Ages 16 to 18",
+      dpYears: "Year 12 and Year 13",
+      dpDesc: "A two-year programme that prepares students for university.",
+      dpBtn: "DP guide",
+      applyBtn: "Apply now",
       tourEyebrow: 'The next step',
       tourTitle: 'See KSI for yourself',
       tourText: 'A prospectus tells you a lot. A visit tells you more. Book a private tour, walk the campus in Porto Montenegro and ask our admissions team anything.',
@@ -250,7 +302,25 @@ fbq('track', 'PageView');
       eyebrow: 'Prospekt je poslat',
       title: 'Hvala{name}!',
       titleEm: 'Prospekt je na putu.',
-      lead: 'Poslali smo Vam prospekt za sva tri IB programa. Trebalo bi da stigne za nekoliko minuta. Ako ga ne vidite, provjerite folder Promocije ili Spam.',
+      lead: "Poslali smo Vam prospekt na email. Trebalo bi da stigne za nekoliko minuta; ako ga ne vidite, provjerite folder Promocije ili Spam. Vodič kroz program za Vaše dijete možete otvoriti i ovdje.",
+      progTitle: "Koji program je za Vaše dijete?",
+      progText: "Izaberite prema uzrastu djeteta i otvorite vodič kroz program na crnogorskom jeziku.",
+      pypName: "Vrtić i Primary Years Programme",
+      pypAges: "Uzrast od 3 do 10 godina",
+      pypYears: "Vrtić, Reception i Year 1 do Year 6",
+      pypDesc: "Učenje kroz istraživanje, uz čvrste temelje u čitanju, pisanju i matematici.",
+      pypBtn: "Vodič za PYP",
+      mypName: "Middle Years Programme",
+      mypAges: "Uzrast od 11 do 15 godina",
+      mypYears: "Year 7 do Year 11",
+      mypDesc: "Predmeti povezani sa stvarnim svijetom, dok učenici postaju samostalni.",
+      mypBtn: "Vodič za MYP",
+      dpName: "Diploma Programme",
+      dpAges: "Uzrast od 16 do 18 godina",
+      dpYears: "Year 12 i Year 13",
+      dpDesc: "Dvogodišnji program koji priprema učenike za univerzitet.",
+      dpBtn: "Vodič za DP",
+      applyBtn: "Prijavite se",
       tourEyebrow: 'Sljedeći korak',
       tourTitle: 'Upoznajte KSI uživo',
       tourText: 'Prospekt kaže mnogo. Posjeta kaže još više. Zakažite privatnu turu, prošetajte kampusom u Porto Montenegru i postavite našem timu za upis sva pitanja.',
@@ -270,7 +340,25 @@ fbq('track', 'PageView');
       eyebrow: 'Проспект отправлен',
       title: 'Спасибо{name}!',
       titleEm: 'Проспект уже в пути.',
-      lead: 'Мы отправили вам проспекты всех трёх программ IB. Письмо придёт в течение нескольких минут. Если его нет, проверьте папки «Промоакции» и «Спам».',
+      lead: "Мы отправили Вам проспект на email. Письмо придёт в течение нескольких минут; если его нет, проверьте папки «Промоакции» и «Спам». Гид по программе для Вашего ребёнка можно открыть и здесь.",
+      progTitle: "Какая программа подходит Вашему ребёнку?",
+      progText: "Выберите по возрасту ребёнка и откройте гид по программе на русском языке.",
+      pypName: "Ранние годы и Primary Years Programme",
+      pypAges: "Возраст от 3 до 10 лет",
+      pypYears: "Nursery, Reception и с Year 1 по Year 6",
+      pypDesc: "Обучение через исследование и прочная база в чтении, письме и математике.",
+      pypBtn: "Гид по PYP",
+      mypName: "Middle Years Programme",
+      mypAges: "Возраст от 11 до 15 лет",
+      mypYears: "С Year 7 по Year 11",
+      mypDesc: "Предметы связаны с реальной жизнью, а ученики становятся самостоятельнее.",
+      mypBtn: "Гид по MYP",
+      dpName: "Diploma Programme",
+      dpAges: "Возраст от 16 до 18 лет",
+      dpYears: "Year 12 и Year 13",
+      dpDesc: "Двухлетняя программа, которая готовит учеников к университету.",
+      dpBtn: "Гид по DP",
+      applyBtn: "Подать заявку",
       tourEyebrow: 'Следующий шаг',
       tourTitle: 'Приезжайте познакомиться',
       tourText: 'Проспект расскажет многое. Визит расскажет больше. Запишитесь на частную экскурсию, пройдитесь по кампусу в Порто Монтенегро и задайте приёмной комиссии любые вопросы.',
@@ -292,6 +380,9 @@ fbq('track', 'PageView');
     ru: 'https://meet.brevo.com/ksimontenegro/private-tour-at-ksi-montenegro'
   };
   var UTM = { utm_source: 'ksi_landing_page', utm_medium: 'thank_you_page', utm_campaign: 'prospectus' };
+  // Programme guides in /brochures/ (KSIM_<PROG>_Programme_Guide_<LANG>.pdf), by language uploaded.
+  var BROCHURES = { PYP: [], MYP: ['EN', 'ME'], DP: ['EN', 'ME', 'RU'] };
+  var FALLBACK = { PYP: 'https://drive.google.com/uc?export=download&id=1y88OvTTffICUgKcyAHvyWnkWiBWlCsgC' };
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var firstName = '';
@@ -324,6 +415,21 @@ fbq('track', 'PageView');
     document.querySelectorAll('[data-wa]').forEach(function (el) {
       el.href = 'https://wa.me/38267213274?text=' + encodeURIComponent(t.wa);
     });
+    // Programme guides in the page language (Early Years uses the PYP guide).
+    document.querySelectorAll('[data-brochure]').forEach(function (el) {
+      var prog = el.getAttribute('data-brochure').toUpperCase();
+      var L = lang.toUpperCase();
+      // Guides not uploaded yet fall back: another language of the same guide, or the old PYP file.
+      var have = BROCHURES[prog] || [];
+      if (have.indexOf(L) < 0) L = have.indexOf('EN') >= 0 ? 'EN' : have[0];
+      el.href = L ? '/brochures/KSIM_' + prog + '_Programme_Guide_' + L + '.pdf' : FALLBACK[prog];
+    });
+    document.querySelectorAll('[data-apply]').forEach(function (el) {
+      var url = new URL('https://ksimontenegro.openapply.com/apply');
+      Object.keys(UTM).forEach(function (k) { url.searchParams.set(k, UTM[k]); });
+      url.searchParams.set('utm_content', 'thankyou_apply_' + lang);
+      el.href = url.toString();
+    });
     document.querySelectorAll('[data-home]').forEach(function (el) { el.href = '/#' + lang; });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
@@ -337,6 +443,25 @@ fbq('track', 'PageView');
     b.addEventListener('click', function () { setLanguage(b.getAttribute('data-set-lang')); });
   });
 
+  // Programme picker: a card is selected on click; ?programme=pyp|myp|dp (sent by the
+  // upis programme pages) preselects one.
+  var params = new URLSearchParams(window.location.search);
+  function selectProgramme(code, scroll) {
+    var card = null;
+    document.querySelectorAll('.prog').forEach(function (c) {
+      var on = c.getAttribute('data-prog') === code;
+      c.classList.toggle('selected', on);
+      if (on) card = c;
+    });
+    if (card && scroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.querySelectorAll('.prog').forEach(function (c) {
+    c.addEventListener('click', function () { selectProgramme(c.getAttribute('data-prog'), false); });
+  });
+  var pre = (params.get('programme') || '').toLowerCase();
+  if (pre === 'ey') pre = 'pyp';
+  if (/^(pyp|myp|dp)$/.test(pre)) setTimeout(function () { selectProgramme(pre, true); }, 400);
+
   // Language: #me / #en / #ru in the link first, then the choice saved on the tour page.
   var hash = window.location.hash.replace('#', '').toLowerCase();
   var saved = store('ksi-lang');
@@ -347,6 +472,14 @@ fbq('track', 'PageView');
   (function () {
     var sent = false, viaForm = false;
     try { sent = sessionStorage.getItem('ksi_prospectus_sent') === '1'; } catch (e) {}
+    // ps=1 is added to Brevo's redirect by the form pages (also upis, another domain, whose
+    // sessionStorage this page cannot read). It is removed after counting, so a reload does not count.
+    if (params.get('ps') === '1') {
+      sent = true;
+      params.delete('ps');
+      var q = params.toString();
+      history.replaceState(null, '', window.location.pathname + (q ? '?' + q : '') + window.location.hash);
+    }
     try { viaForm = !!document.referrer && new URL(document.referrer).origin === window.location.origin && !/thank-you/.test(document.referrer); } catch (e) {}
     var already = false;
     try { already = sessionStorage.getItem('ksi_prospectus_counted') === '1'; } catch (e) {}
@@ -370,6 +503,10 @@ fbq('track', 'PageView');
       if (typeof gtag === 'function') {
         gtag('event', 'cta_click', { cta_id: id, language: lang, transport_type: 'beacon' });
         if (id === 'thankyou_book_tour') gtag('event', 'tour_click', { cta_id: id, language: lang, transport_type: 'beacon' });
+        if (id === 'thankyou_apply') gtag('event', 'begin_application', { cta_id: id, language: lang, transport_type: 'beacon' });
+        if (id === 'thankyou_whatsapp') gtag('event', 'whatsapp_click', { cta_id: id, language: lang, transport_type: 'beacon' });
+        var prog = el.getAttribute('data-brochure');
+        if (prog) gtag('event', 'brochure_download', { programme: prog, language: lang, transport_type: 'beacon' });
       }
     });
   });
