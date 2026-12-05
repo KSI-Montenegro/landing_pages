@@ -1602,7 +1602,9 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   var store = {};
   try { store = JSON.parse(localStorage.getItem("ksi_attr") || "{}"); } catch (e) {}
   KEYS.forEach(function (k) { var v = param(k); if (v) store[k] = v; });
-  if (!store.landing_page) store.landing_page = location.pathname + location.search;
+  // First-touch landing page as an absolute URL (older visits stored a relative path).
+  if (!store.landing_page) store.landing_page = location.origin + location.pathname + location.search;
+  else if (store.landing_page.charAt(0) === "/") store.landing_page = location.origin + store.landing_page;
   try { localStorage.setItem("ksi_attr", JSON.stringify(store)); } catch (e) {}
 
   function setField(form, name, val) {
@@ -1622,6 +1624,11 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     setField(form, "UTM_TERM", store.utm_term);
     setField(form, "UTM_CONTENT", store.utm_content);
     setField(form, "LANDING_PAGE", store.landing_page);
+  }
+  // GA4 client id from the _ga cookie ("GA1.1.123.456" -> "123.456"), for the CRM.
+  function gaClientId() {
+    var m = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d+\.\d+)/);
+    return m ? m[1] : "";
   }
   if (document.readyState !== "loading") populate();
   else document.addEventListener("DOMContentLoaded", populate);
@@ -1667,12 +1674,19 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       return;
     }
     if (phoneEl) phoneEl.value = phone;
+    var ga = gaClientId();
+    setField(f, "GA_CLIENT_ID", ga);
+    // For the thank-you page: greet by first name and count the conversion once.
+    try {
+      sessionStorage.setItem("ksi_first_name", byId("PROSP_FIRST").slice(0, 40));
+      sessionStorage.setItem("ksi_prospectus_sent", "1");
+    } catch (err) {}
     var body = {
       email: val("EMAIL"), first_name: byId("PROSP_FIRST"), last_name: byId("PROSP_LAST"), phone: phone,
       LANGUAGE: lang, email_address_check: val("email_address_check"),
       utm_source: store.utm_source, utm_medium: store.utm_medium, utm_campaign: store.utm_campaign,
       utm_content: store.utm_content, utm_term: store.utm_term, gclid: store.gclid, fbclid: store.fbclid,
-      landing_page: "https://tour.ksi-montenegro.com" + (store.landing_page || "/")
+      ga_client_id: ga, landing_page: store.landing_page
     };
     try {
       fetch("https://upis.ksi-montenegro.com/api/prospectus", {
