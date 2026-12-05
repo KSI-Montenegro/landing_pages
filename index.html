@@ -1706,6 +1706,11 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       ME: 'Ovaj broj telefona je već registrovan kod nas. Ako ste ranije tražili prospekt, provjerite inbox i folder za neželjenu poštu (spam). U suprotnom, unesite drugi broj telefona.',
       RU: 'Этот номер телефона уже зарегистрирован у нас. Если Вы уже запрашивали проспект, проверьте папки «Входящие» и «Спам». Если нет, пожалуйста, укажите другой номер телефона.'
     };
+    var INVALID_MSG = {
+      EN: 'Please check the phone number. Enter a valid mobile number with the country code, e.g. +382 67 123 456.',
+      ME: 'Provjerite broj telefona. Unesite ispravan broj mobilnog telefona sa pozivnim brojem, npr. +382 67 123 456.',
+      RU: 'Проверьте номер телефона. Укажите действительный номер мобильного телефона с кодом страны, например +382 67 123 456.'
+    };
     var XHR = window.XMLHttpRequest;
     if (!XHR || !window.FormData) return;
     var origOpen = XHR.prototype.open;
@@ -1730,8 +1735,14 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
         r.onerror = function () { done(0, ''); };
         origSend.call(r, fd);
       }
-      function smsRefused(text) {
-        try { var j = JSON.parse(text); return !!(j && j.success === false && j.errors && j.errors.SMS); } catch (e) { return false; }
+      // Brevo's phone error: 'taken' (the number is on another contact) or 'invalid'
+      // (Brevo does not accept the number), or null when the phone is not the problem.
+      function smsError(text) {
+        try {
+          var j = JSON.parse(text);
+          if (!(j && j.success === false && j.errors && j.errors.SMS)) return null;
+          return /already|linked|associated|već|povezan|уже|связан/i.test(String(j.errors.SMS)) ? 'taken' : 'invalid';
+        } catch (e) { return null; }
       }
       // Brevo redirects to the thank-you page after a successful sign-up. Add the page
       // language (#me/#en/#ru), the programme of an upis page (?programme=pyp|myp|dp) and
@@ -1751,12 +1762,17 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
           return JSON.stringify(j);
         } catch (e) { return text; }
       }
-      function finish(status, text) {
+      // kind: why the phone was refused ('taken' is kept from the first answer, since the
+      // retry without SMS can only fail on the empty field).
+      function finish(status, text, kind) {
         text = withContext(text);
-        if (smsRefused(text) && errorText) {
+        if (smsError(text) && errorText) {
           var lang = (document.documentElement.getAttribute('data-lang') || document.body.getAttribute('data-lang') || 'en').toUpperCase();
+          var msgs = (kind || smsError(text)) === 'taken' ? DUP_MSG : INVALID_MSG;
           errorText._ksiOriginal = errorText.innerHTML;
-          errorText.textContent = DUP_MSG[lang] || DUP_MSG.EN;
+          errorText.textContent = msgs[lang] || msgs.EN;
+          var phoneField = document.getElementById('PROSP_PHONE');
+          if (phoneField) { phoneField.setAttribute('aria-invalid', 'true'); try { phoneField.focus(); } catch (e) {} }
         }
         try {
           Object.defineProperty(outer, 'status', { value: status, configurable: true });
@@ -1766,11 +1782,14 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
         } catch (e) {}
         outer.dispatchEvent(new Event(status ? 'load' : 'error'));
       }
+      var phoneField0 = document.getElementById('PROSP_PHONE');
+      if (phoneField0) phoneField0.removeAttribute('aria-invalid');
       attempt(body, function (status, text) {
-        if (!smsRefused(text)) return finish(status, text);
+        // Only a number taken by another contact is worth a retry without it.
+        if (smsError(text) !== 'taken') return finish(status, text);
         var retry = new FormData();
         body.forEach(function (v, k) { if (k !== 'SMS') retry.append(k, v); });
-        attempt(retry, finish);
+        attempt(retry, function (s2, t2) { finish(s2, t2, 'taken'); });
       });
     };
   })();
