@@ -24,6 +24,10 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
 
+<!-- Google click ids (gclid / gbraid / wbraid), read before the language switch
+     rewrites the # part of the address, and kept 90 days for the CRM. -->
+<script src="assets/ksi-clickids.js"></script>
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1EGVV5YQVL"></script>
 <script>
@@ -813,6 +817,8 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
   .modal-panel .prosp-row{ display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
   .modal-panel .prosp-field{ padding:8px 0; text-align:left; }
   .modal-panel .prosp-field .entry__specification{ display:block; margin-top:.4rem; }
+  .modal-panel .prosp-consent label{ display:flex; gap:.55rem; align-items:flex-start; font-size:.85rem; line-height:1.4; cursor:pointer; }
+  .modal-panel .prosp-consent input{ margin-top:.2rem; width:1rem; height:1rem; flex:none; accent-color:currentColor; }
   @media (max-width:420px){ .modal-panel .prosp-row{ grid-template-columns:1fr; gap:0; } }
 </style>
 </head>
@@ -1159,6 +1165,12 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
                 </div>
               </div>
             </div>
+            <div class="prosp-field prosp-consent">
+              <label for="PROSP_CONSENT">
+                <input type="checkbox" id="PROSP_CONSENT" value="granted" />
+                <span data-i18n="prospectus.consent">I agree that KSI may use my details to improve its communications with families.</span>
+              </label>
+            </div>
             <div style="padding: 8px 0;">
               <div class="sib-form-block" style="text-align: left">
                 <button class="sib-form-block__button sib-form-block__button-with-loader" form="sib-form" type="submit">
@@ -1432,6 +1444,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     'prospectus.lastName': 'Prezime',
     'prospectus.phone': 'Telefon (WhatsApp)',
     'prospectus.phoneHint': 'Sa pozivnim brojem, npr. +382 67 123 456',
+    'prospectus.consent': 'Slažem se da KSI koristi moje podatke kako bi unaprijedio komunikaciju sa porodicama.',
     'prospectus.submit': 'PREUZMI',
     'prospectus.success': 'Hvala! Uskoro ćete dobiti email sa prospektom.',
     'prospectus.error': 'Vaš zahtjev nije sačuvan. Pokušajte ponovo.'
@@ -1519,6 +1532,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     "prospectus.lastName": "Фамилия",
     "prospectus.phone": "Телефон (WhatsApp)",
     "prospectus.phoneHint": "С кодом страны, например +382 67 123 456",
+    "prospectus.consent": "Я согласен(на), чтобы KSI использовала мои данные для улучшения общения с семьями.",
     "prospectus.submit": "СКАЧАТЬ",
     "prospectus.success": "Спасибо! Вскоре Вы получите письмо с проспектом.",
     "prospectus.error": "Не удалось сохранить запрос. Пожалуйста, попробуйте ещё раз."
@@ -1596,12 +1610,22 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
      form / as contact attributes. -->
 <script>
 (function () {
-  var KEYS = ["fbclid","gclid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"];
-  function param(n){ try { return new URLSearchParams(location.search).get(n) || ""; } catch(e){ return ""; } }
+  var KEYS = ["fbclid","gclid","gbraid","wbraid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"];
+  // Read at page load by assets/ksi-clickids.js, before or after the # (e.g. /#en?gclid=...).
+  var CLK = window.KSIClickIds || { params: {}, get: function () { return {}; } };
+  function param(n){
+    if (CLK.params[n]) return CLK.params[n];
+    try { return new URLSearchParams(location.search).get(n) || ""; } catch(e){ return ""; }
+  }
 
   var store = {};
   try { store = JSON.parse(localStorage.getItem("ksi_attr") || "{}"); } catch (e) {}
   KEYS.forEach(function (k) { var v = param(k); if (v) store[k] = v; });
+  // Google click ids: the 90-day cookie holds the latest ad click (shared with upis.).
+  var clk = CLK.get();
+  if (clk.gclid || clk.gbraid || clk.wbraid) {
+    store.gclid = clk.gclid || ""; store.gbraid = clk.gbraid || ""; store.wbraid = clk.wbraid || "";
+  }
   // First-touch landing page as an absolute URL (older visits stored a relative path).
   if (!store.landing_page) store.landing_page = location.origin + location.pathname + location.search;
   else if (store.landing_page.charAt(0) === "/") store.landing_page = location.origin + store.landing_page;
@@ -1618,6 +1642,8 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     if (!form) return;
     setField(form, "FBCLID", store.fbclid);
     setField(form, "GCLID", store.gclid);
+    setField(form, "GBRAID", store.gbraid);
+    setField(form, "WBRAID", store.wbraid);
     setField(form, "UTM_SOURCE", store.utm_source);
     setField(form, "UTM_MEDIUM", store.utm_medium);
     setField(form, "UTM_CAMPAIGN", store.utm_campaign);
@@ -1676,6 +1702,12 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
     if (phoneEl) phoneEl.value = phone;
     var ga = gaClientId();
     setField(f, "GA_CLIENT_ID", ga);
+    // The optional tick box. Ticked: "granted". Not ticked: no answer is stored.
+    var consentEl = f.querySelector("#PROSP_CONSENT");
+    var consent = consentEl && consentEl.checked ? "granted" : "";
+    setField(f, "MARKETING_CONSENT", consent);
+    // Enhanced conversions for leads: the Google tag hashes these before sending.
+    if (typeof gtag === "function") gtag("set", "user_data", { email: val("EMAIL"), phone_number: phone });
     // For the thank-you page: greet by first name and count the conversion once.
     try {
       sessionStorage.setItem("ksi_first_name", byId("PROSP_FIRST").slice(0, 40));
@@ -1686,6 +1718,7 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       LANGUAGE: lang, email_address_check: val("email_address_check"),
       utm_source: store.utm_source, utm_medium: store.utm_medium, utm_campaign: store.utm_campaign,
       utm_content: store.utm_content, utm_term: store.utm_term, gclid: store.gclid, fbclid: store.fbclid,
+      gbraid: store.gbraid, wbraid: store.wbraid, marketing_consent: consent,
       ga_client_id: ga, landing_page: store.landing_page
     };
     try {
