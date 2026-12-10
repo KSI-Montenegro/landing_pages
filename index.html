@@ -51,8 +51,29 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
      successful submission, so this is the only reliable signal that the form
      actually completed (a CTA click just means the modal opened). -->
 <script>
+  // Thank-you page after a prospectus request, with the page language (#me/#en/#ru),
+  // the programme of an upis page (?programme=pyp|myp|dp) and ps=1 so the thank-you
+  // page counts the conversion once. Base: Brevo's redirect, else the tour thank-you page.
+  window.ksiThankYouUrl = function (base) {
+    var u = new URL(base || 'https://tour.ksi-montenegro.com/thank-you.html', window.location.href);
+    var lang = (document.documentElement.getAttribute('data-lang') || (document.body && document.body.getAttribute('data-lang')) || '').toLowerCase();
+    var prog = ((document.body && document.body.getAttribute('data-programme')) || '').toLowerCase();
+    if (prog === 'ey') prog = 'pyp';
+    if (/^(pyp|myp|dp)$/.test(prog)) u.searchParams.set('programme', prog);
+    u.searchParams.set('ps', '1');
+    if (/^(en|me|ru)$/.test(lang)) u.hash = lang;
+    return u.toString();
+  };
+  // Safety net: Brevo confirmed the request but no redirect followed.
+  window.ksiThankYouFallback = function () {
+    var here = window.location.href;
+    setTimeout(function () {
+      if (window.location.href === here) window.location.href = window.ksiThankYouUrl();
+    }, 2000);
+  };
   window.addEventListener('message', function (event) {
     if (event.data && event.data.type === 'sib_form_success') {
+      window.ksiThankYouFallback();
       if (typeof gtag === 'function') {
         gtag('event', 'prospectus_request', {
           method: 'brevo_form',
@@ -1780,18 +1801,13 @@ src="https://www.facebook.com/tr?id=1330731452509126&ev=PageView&noscript=1"
       // Brevo redirects to the thank-you page after a successful sign-up. Add the page
       // language (#me/#en/#ru), the programme of an upis page (?programme=pyp|myp|dp) and
       // ps=1 so the thank-you page, on another domain, counts the conversion once.
+      // If the Brevo form has no redirect of its own (it can be switched off together
+      // with the confirmation email), the thank-you page is used anyway.
       function withContext(text) {
         try {
           var j = JSON.parse(text);
-          if (!j || !j.success || !j.redirect) return text;
-          var u = new URL(j.redirect, window.location.href);
-          var lang = (document.documentElement.getAttribute('data-lang') || document.body.getAttribute('data-lang') || '').toLowerCase();
-          var prog = (document.body.getAttribute('data-programme') || '').toLowerCase();
-          if (prog === 'ey') prog = 'pyp';
-          if (/^(pyp|myp|dp)$/.test(prog)) u.searchParams.set('programme', prog);
-          u.searchParams.set('ps', '1');
-          if (/^(en|me|ru)$/.test(lang)) u.hash = lang;
-          j.redirect = u.toString();
+          if (!j || !j.success) return text;
+          j.redirect = window.ksiThankYouUrl(j.redirect);
           return JSON.stringify(j);
         } catch (e) { return text; }
       }
